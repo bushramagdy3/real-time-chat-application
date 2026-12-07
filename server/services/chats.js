@@ -1,4 +1,4 @@
-const {getUserChats, getUserChat} = require('../repositories/chats.js');
+const {getUserChats, getUserChat, saveMessage} = require('../repositories/chats.js');
 
 async function getChats(req, res) {
     try {
@@ -24,4 +24,25 @@ async function getChat(req, res) {
     }
 }
 
-module.exports = {getChats, getChat};
+async function sendMessage(req, res) {
+    const chatId = Number(req.params.chatId);
+    if (!/^\d+$/.test(req.params.chatId) || !Number.isInteger(chatId) || chatId < 1 || chatId > 2147483647) {
+        return res.status(400).json({message: 'Invalid chat ID'});
+    }
+
+    const {content} = req.body || {};
+    if (typeof content !== 'string' || !content.trim()) {
+        return res.status(400).json({message: 'Message content is required'});
+    }
+
+    try {
+        const result = await saveMessage(chatId, req.session.userId, content);
+        if (result === -1) return res.status(404).json({message: 'Chat not found'});
+        if (result !== 0) throw new Error('Unable to send message');
+        return res.status(201).json({message: 'Message sent successfully'});
+    } catch (error) {
+        return res.status(500).json({message: 'Unable to send message'});
+    }
+}
+
+module.exports = {getChats, getChat, sendMessage};

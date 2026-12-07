@@ -23,4 +23,14 @@ async function getUserChat(chatId, userId) {
     return {...chat, members: result.recordsets[1], messages: result.recordsets[2]};
 }
 
-module.exports = {getUserChats, getUserChat};
+async function saveMessage(chatId, senderId, content) {
+    const pool = await getPool();
+    const result = await pool.request()
+        .input('ChatId', sql.Int, chatId)
+        .input('SenderId', sql.Int, senderId)
+        .input('Content', sql.NVarChar(sql.MAX), content)
+        .execute('SendMessage');
+    return result.returnValue;
+}
+
+module.exports = {getUserChats, getUserChat, saveMessage};
