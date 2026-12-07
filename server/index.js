@@ -1,7 +1,7 @@
-const sqlite3 = require("sqlite3")
 const express = require("express")
-const session = require("express-sessions")
+const session = require("express-session")
 const dotenv = require("dotenv")
+const authRouter = require('./routes/auth.js')
 
 dotenv.config({path: ".env"});
 
@@ -18,6 +18,7 @@ app.use(session({
     }
 }));
 app.use(express.json());
+app.use('/auth', authRouter);
 
 app.get('/', (req, res) => {
     res.json({message: "hello world"});
