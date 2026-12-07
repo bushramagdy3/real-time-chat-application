@@ -8,6 +8,8 @@ One laptop runs the Express backend and SQL Server. The React frontend runs in e
 
 The connection choice applies to each browser. Both modes use the same accounts, conversation membership, and message history.
 
+Registration, login, logout, and checking login status use the existing HTTP authentication flow. WebSocket routes and events are only for chat operations, such as retrieving or reading messages and adding messages; they do not implement authentication or login-status checks. WebSocket connections reuse the existing session and authentication middleware, and chat actions still require conversation membership.
+
 | Mode | When you send a message | When you receive a message |
 | --- | --- | --- |
 | **HTTP polling** | The browser submits a `POST` request and Express saves the message in SQL Server. | The browser sends a `GET` request roughly every 500 ms to check for updates. A new message appears when the next successful poll returns it. |
@@ -19,7 +21,7 @@ Two people can choose different modes for the same conversation. If you choose W
 
 1. **Accounts and persistent history.** Use registration, login, and cookie-based sessions to identify users. Keep messages in SQL Server so users can open their history on another device and after a server restart.
 2. **HTTP messaging.** Use authenticated HTTP routes to create chats, open conversations, and send messages. Poll the chat list and active conversation to receive updates automatically.
-3. **WebSocket messaging.** Attach a dedicated WebSocket endpoint to the existing server. Use the same accounts and data, push messages to connected recipients, and catch up from the database after reconnecting.
+3. **WebSocket messaging.** Attach a dedicated WebSocket endpoint to the existing server for chat operations. Reuse the existing authenticated session, push messages to connected recipients, and catch up from the database after reconnecting. Keep authentication in the HTTP flow.
 4. **Group chat.** Use conversation membership to send a message to multiple people and keep group history separate from direct chats. Group members should receive missed messages once after reconnecting.
 5. **Demo and comparison.** Test both protocols with multiple phones on the same local network. Verify routing, reconnect behavior, and live metrics, then compare results such as message delivery latency under the same conditions.
 

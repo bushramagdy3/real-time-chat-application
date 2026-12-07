@@ -13,10 +13,11 @@ This is the CSEN 503 real-time chat project. The React/Vite client and Express s
 
 ## Add WebSocket alongside Express
 
+- Limit WebSocket routes and events to chat operations, such as retrieving or reading messages and adding messages. Registration, login, logout, and checking login status belong to the existing HTTP authentication flow; do not implement them as WebSocket routes, events, or custom authentication logic.
 - Put the socket connection and message handling in a new module under `server/websocket/`. Use a dedicated endpoint such as `/chat-socket` on the same Node HTTP server. The WebSocket module should own the upgrade and socket events. It should use the same database and session configuration as Express.
 - In `server/index.js`, limit changes to the wiring needed to attach the new module to the HTTP server and share the existing session middleware. Keep session settings, middleware order, HTTP mounts, and port intact. Add only the dependency needed for WebSocket to the server manifest and lockfile. If the Vite proxy needs a dedicated WebSocket entry, add it alongside the existing `/api` entry.
 - Add the browser WebSocket code in a new module or hook. Use the existing mode selector to start and stop it. Leave the existing HTTP fetch helpers in place and stop the WebSocket connection when the user switches to HTTP mode or logs out.
-- Resolve the user from the existing authenticated session and check chat membership before accepting an action or delivering chat data. Persist accepted messages to SQL Server before notifying recipients. Use stored message IDs to merge live and reconnect deliveries without duplicates.
+- Reuse the existing session and authentication middleware to establish the user for a WebSocket connection; do not write a separate login-status check in WebSocket routes or events. Check chat membership before accepting an action or delivering chat data. Persist accepted messages to SQL Server before notifying recipients. Use stored message IDs to merge live and reconnect deliveries without duplicates.
 - Check delivery in both directions with one browser in HTTP mode and one in WebSocket mode. HTTP clients should see messages from either mode through polling. WebSocket clients should receive messages sent over HTTP too. If that needs a hook in an existing HTTP handler, explain the proposed change and get maintainer approval before editing that handler.
 
 ## Before handing off
