@@ -1,17 +1,7 @@
 const sqlite3 = require("sqlite3")
 const express = require("express")
 const session = require("express-sessions")
-const dotenv = requre("dotenv")
-
-const db = new sqlite3.Database("my_data.db");
-
-function initializeDatabase(){
-    db.serialize(() => {
-        // initialize database
-    });
-
-    db.close();
-}
+const dotenv = require("dotenv")
 
 dotenv.config({path: ".env"});
 
