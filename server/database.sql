@@ -77,11 +77,17 @@ END;
 GO
 
 -- Get the messages in a chat for one of its users.
-CREATE PROCEDURE GetChat
+CREATE OR ALTER PROCEDURE GetChat
     @ChatId INT,
     @UserId INT
 AS
 BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ChatId, User1Id, User2Id
+    FROM Chats
+    WHERE ChatId = @ChatId AND (User1Id = @UserId OR User2Id = @UserId);
+
     SELECT Messages.MessageId, Messages.SenderId, Messages.ReceiverId,
            Messages.Content, Messages.SentAt
     FROM Messages

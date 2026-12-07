@@ -1,4 +1,4 @@
-const {registerNewUser, validateUser, getUserChats} = require('../repositories/auth.js');
+const {registerNewUser, validateUser} = require('../repositories/auth.js');
 
 async function registerUser(req, res){
     const body = req.body;
@@ -49,19 +49,6 @@ async function loginUser(req, res) {
     }
 }
 
-async function getChats(req, res) {
-    if (!req.session || !req.session.userId) {
-        return res.status(401).json({message: 'Please log in'});
-    }
-
-    try {
-        const chats = await getUserChats(req.session.userId);
-        return res.status(200).json({chats});
-    } catch (error) {
-        return res.status(500).json({message: 'Unable to get chats'});
-    }
-}
-
 function logOutUser(req, res) {
     if (!req.session) {
         return res.status(200).json({message: 'Logged out successfully'});
@@ -76,4 +63,4 @@ function logOutUser(req, res) {
     });
 }
 
-module.exports = {registerUser, loginUser, getChats, logOutUser};
+module.exports = {registerUser, loginUser, logOutUser};

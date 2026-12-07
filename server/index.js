@@ -2,6 +2,7 @@ const express = require("express")
 const session = require("express-session")
 const dotenv = require("dotenv")
 const authRouter = require('./routes/auth.js')
+const chatsRouter = require('./routes/chats.js')
 
 dotenv.config({path: ".env"});
 
@@ -19,6 +20,7 @@ app.use(session({
 }));
 app.use(express.json());
 app.use('/auth', authRouter);
+app.use('/chats', chatsRouter);
 
 app.get('/', (req, res) => {
     res.json({message: "hello world"});

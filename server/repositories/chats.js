@@ -1,0 +1,26 @@
+const sql = require('mssql/msnodesqlv8');
+const getPool = require('../db.js');
+
+async function getUserChats(userId) {
+    const pool = await getPool();
+    const result = await pool.request()
+        .input('UserId', sql.Int, userId)
+        .execute('GetChats');
+    return result.recordset;
+}
+
+async function getUserChat(chatId, userId) {
+    const pool = await getPool();
+    const result = await pool.request()
+        .input('ChatId', sql.Int, chatId)
+        .input('UserId', sql.Int, userId)
+        .execute('GetChat');
+    if (!result.recordsets || result.recordsets.length < 2) {
+        throw new Error('The GetChat procedure needs to be updated');
+    }
+    const chat = result.recordsets[0][0];
+    if (!chat) return null;
+    return {...chat, messages: result.recordsets[1]};
+}
+
+module.exports = {getUserChats, getUserChat};

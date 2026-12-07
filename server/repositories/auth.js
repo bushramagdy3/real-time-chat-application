@@ -18,12 +18,4 @@ async function validateUser(username, password) {
     return result.recordset[0];
 }
 
-async function getUserChats(userId) {
-    const pool = await getPool();
-    const result = await pool.request()
-        .input('UserId', sql.Int, userId)
-        .execute('GetChats');
-    return result.recordset;
-}
-
-module.exports = {registerNewUser, validateUser, getUserChats};
+module.exports = {registerNewUser, validateUser};
