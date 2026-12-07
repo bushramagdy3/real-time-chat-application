@@ -1,0 +1,23 @@
+{
+  "name": "real-time-chat-application",
+  "version": "1.0.0",
+  "description": "Real time chat application that uses 2 protocols: HTTP and WebSockets",
+  "homepage": "https://github.com/bushramagdy3/real-time-chat-application#readme",
+  "bugs": {
+    "url": "https://github.com/bushramagdy3/real-time-chat-application/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bushramagdy3/real-time-chat-application.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "sqlite3": "^6.0.1"
+  }
+}
