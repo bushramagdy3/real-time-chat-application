@@ -17,40 +17,52 @@ function ChatView({ chatId }) {
   const [error, setError] = useState('');
   const [refreshError, setRefreshError] = useState('');
   const active = useRef(false);
+  const revision = useRef(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     active.current = true;
-    getChat(chatId)
-      .then((result) => { if (active.current) setData(result); })
-      .catch((requestError) => {
-        if (!active.current) return;
+    let cancelled = false;
+    let loading = false;
+
+    async function loadChat() {
+      if (loading) return;
+      loading = true;
+      const requestRevision = revision.current;
+      try {
+        const result = await getChat(chatId);
+        if (!cancelled && requestRevision === revision.current) {
+          setData(result);
+          setError('');
+          setRefreshError('');
+        }
+      } catch (requestError) {
+        if (cancelled || requestRevision !== revision.current) return;
         if (requestError.status === 401) navigate('/login', { replace: true });
         else setError(requestError.message);
-      });
-    return () => { active.current = false; };
+      } finally {
+        loading = false;
+      }
+    }
+
+    loadChat();
+    const timer = setInterval(loadChat, 500);
+    return () => {
+      cancelled = true;
+      active.current = false;
+      clearInterval(timer);
+    };
   }, [chatId, navigate]);
 
-  async function refreshChat() {
-    try {
-      const result = await getChat(chatId);
-      if (active.current) {
-        setData(result);
-        setRefreshError('');
-      }
-    } catch (requestError) {
-      if (!active.current) return;
-      if (requestError.status === 401) navigate('/login', { replace: true });
-      else setRefreshError('Message sent, but the conversation could not be refreshed.');
-    }
-  }
-
   async function handleSend(content) {
+    revision.current += 1;
     try {
       const result = await sendMessage(chatId, content);
+      revision.current += 1;
       if (active.current) {
         if (result.chat && Array.isArray(result.chat.members) && Array.isArray(result.chat.messages)) {
           setData(result);
+          setError('');
           setRefreshError('');
         } else {
           setRefreshError('Message sent, but the conversation could not be refreshed.');
@@ -69,7 +81,7 @@ function ChatView({ chatId }) {
     <div className="app-shell chat-view">
       <ChatSidebar />
       <main className="conversation">
-        {error ? <p className="chat-error" role="alert">{error}</p> : !chat ? <p className="chat-error" role="status">Loading conversation...</p> : (
+        {!chat ? (error ? <p className="chat-error" role="alert">{error}</p> : <p className="chat-error" role="status">Loading conversation...</p>) : (
           <>
             <ChatHeader name={name} memberCount={chat.members.length} />
             <div className="conversation-body">
@@ -78,7 +90,8 @@ function ChatView({ chatId }) {
                 <h2>{name}</h2>
                 <p>{chat.members.map((member) => member.Username).join(', ')}</p>
               </div>
-              {refreshError && <p className="chat-error" role="alert">{refreshError} <button type="button" onClick={refreshChat}>Try again</button></p>}
+              {error && <p className="chat-error" role="alert">{error}</p>}
+              {refreshError && <p className="chat-error" role="alert">{refreshError} Trying again...</p>}
               <div className="message-list" aria-label="Messages">
                 {chat.messages.length === 0 && <p>No messages yet.</p>}
                 {chat.messages.map((message) => {

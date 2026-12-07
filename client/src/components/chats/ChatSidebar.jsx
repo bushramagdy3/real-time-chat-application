@@ -14,23 +14,38 @@ export default function ChatSidebar() {
   const { chatId } = useParams();
 
   useEffect(() => {
-    if (chats !== null) return undefined;
-
     let cancelled = false;
-    getChats()
-      .then((result) => {
-        if (!cancelled) setChats(result);
-      })
-      .catch((requestError) => {
+    let loading = false;
+
+    async function loadChats() {
+      if (loading) return;
+      loading = true;
+      try {
+        const result = await getChats();
+        if (!cancelled) {
+          setChats(result);
+          setError('');
+        }
+      } catch (requestError) {
         if (cancelled) return;
         if (requestError.status === 401) {
+          setChats(null);
           navigate('/login', { replace: true });
         } else {
           setError(requestError.message);
         }
-      });
-    return () => { cancelled = true; };
-  }, [chats, setChats, navigate]);
+      } finally {
+        loading = false;
+      }
+    }
+
+    loadChats();
+    const timer = setInterval(loadChats, 500);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [setChats, navigate]);
 
   return (
     <aside className="sidebar" aria-label="Conversations">
@@ -42,7 +57,8 @@ export default function ChatSidebar() {
         </div>
         <div className="list-heading"><span>MESSAGES</span>{chats && <span className="chat-count">{chats.length}</span>}</div>
         <nav className="chat-list" aria-label="Recent chats">
-          {error ? <p role="alert">{error}</p> : chats === null ? <p role="status">Loading conversations...</p> : chats.length === 0 ? <p>No conversations yet.</p> : chats.map((chat) => (
+          {error && <p role="alert">{error}</p>}
+          {chats === null ? !error && <p role="status">Loading conversations...</p> : chats.length === 0 ? <p>No conversations yet.</p> : chats.map((chat) => (
             <ChatListItem
               key={chat.ChatId}
               name={chat.ChatName?.trim() || `Chat ${chat.ChatId}`}
