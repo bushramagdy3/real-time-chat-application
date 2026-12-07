@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MessageCircle, MessageSquarePlus, UserRound, UsersRound } from 'lucide-react';
+import { MessageSquarePlus, UserRound, UsersRound } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Avatar from '../common/Avatar.jsx';
 import Brand from '../common/Brand.jsx';
@@ -152,10 +152,6 @@ export default function ChatSidebar() {
           ))}
           </>}
         </nav>
-        <div className="sidebar-note">
-          <div className="note-icon"><MessageCircle size={17} /></div>
-          <div><strong>A little closer, every day.</strong><p>Good conversations start here.</p></div>
-        </div>
       </div>
       <div className="sidebar-footer">
         <Avatar color="me"><UserRound size={20} /></Avatar>
