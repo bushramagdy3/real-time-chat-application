@@ -7,6 +7,7 @@ import './styles/common.css';
 import './styles/chats.css';
 import './styles/auth.css';
 import './styles/home.css';
+import './styles/theme.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

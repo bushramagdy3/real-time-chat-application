@@ -25,17 +25,6 @@ export default function HomePage() {
               <Link className="secondary-link" to="/login">I already have an account</Link>
             </div>
           </div>
-          <div className="home-illustration" aria-hidden="true">
-            <div className="home-card">
-              <div className="home-card-heading"><span className="home-card-icon"><UsersRound size={22} /></span><span><strong>The weekend crew</strong><small>4 members · Group chat</small></span></div>
-              <div className="home-date">TODAY</div>
-              <div className="home-bubble home-bubble-in">Hey! Are we still on for Saturday?</div>
-              <div className="home-bubble home-bubble-out">Absolutely, can’t wait! ✨</div>
-              <div className="home-bubble home-bubble-in">It’ll be so nice to catch up 😊</div>
-              <div className="home-input">Write a message... <MessageCircle size={18} /></div>
-            </div>
-            <div className="floating-note"><Heart size={17} fill="currentColor" /> A little more connected</div>
-          </div>
         </section>
         <section className="home-features" aria-label="About Gather">
           <div><MessageCircle size={20} /><span><strong>Good conversations</strong><small>Make room for the everyday.</small></span></div>

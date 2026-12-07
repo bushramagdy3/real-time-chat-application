@@ -18,20 +18,6 @@
 .primary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 23px; color: white; background: #4e8160; border-radius: 9px; font-size: 14px; font-weight: 700; }
 .secondary-link { color: #5f7867; font-size: 13px; font-weight: 700; }
 .secondary-link:hover { color: #345c41; }
-.home-illustration { position: relative; display: grid; place-items: center; min-height: 450px; padding: 46px; background: #eaf3eb; border: 1px solid #e3eee5; border-radius: 32px; }
-.home-card { width: min(100%, 365px); padding: 23px; background: white; border: 1px solid #edf2ed; border-radius: 17px; box-shadow: 0 20px 45px rgba(70, 108, 80, .1); }
-.home-card-heading { display: flex; align-items: center; gap: 11px; padding-bottom: 17px; border-bottom: 1px solid #eef2ee; }
-.home-card-icon { display: grid; place-items: center; width: 43px; height: 43px; color: #4a775c; background: #dfeee1; border-radius: 15px; }
-.home-card-heading strong, .home-card-heading small { display: block; }
-.home-card-heading strong { color: #344d3b; font-size: 13px; }
-.home-card-heading small { margin-top: 5px; color: #94a298; font-size: 11px; }
-.home-date { margin: 21px 0 16px; color: #a8b5ab; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-align: center; }
-.home-bubble { width: fit-content; max-width: 90%; margin-top: 12px; padding: 11px 13px; border-radius: 11px; font-size: 12px; line-height: 1.45; }
-.home-bubble-in { color: #53685a; background: #f3f7f3; border-bottom-left-radius: 3px; }
-.home-bubble-out { margin-left: auto; color: white; background: #62936f; border-bottom-right-radius: 3px; }
-.home-input { display: flex; align-items: center; justify-content: space-between; height: 38px; margin-top: 26px; padding: 0 12px; color: #a2afa5; border: 1px solid #edf1ed; border-radius: 8px; font-size: 11px; }
-.home-input svg { color: #78a484; }
-.floating-note { position: absolute; right: -22px; bottom: 58px; display: flex; align-items: center; gap: 8px; padding: 13px 16px; color: #6d9a79; background: white; border: 1px solid #edf2ed; border-radius: 10px; box-shadow: 0 8px 30px rgba(60, 90, 67, .09); font-size: 11px; font-weight: 700; }
 .home-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 25px 0 45px; border-top: 1px solid #e5ede6; }
 .home-features > div { display: flex; align-items: flex-start; gap: 12px; color: #78a383; }
 .home-features span, .home-features strong, .home-features small { display: block; }
@@ -43,8 +29,6 @@
   .site-header { height: 74px; }
   .home-hero { grid-template-columns: 1fr; gap: 35px; min-height: 0; padding: 55px 0 45px; }
   .home-copy h1 { font-size: clamp(40px, 9vw, 56px); }
-  .home-illustration { min-height: 380px; padding: 30px; }
-  .floating-note { right: -8px; }
   .home-features { grid-template-columns: 1fr; gap: 22px; }
 }
 
@@ -53,6 +37,4 @@
   .site-nav-button { padding: 10px 12px; }
   .home-copy h1 { letter-spacing: -1.7px; }
   .home-actions { gap: 16px; }
-  .home-illustration { min-height: 330px; padding: 22px; }
-  .home-card { padding: 18px; }
 }

@@ -5,6 +5,7 @@ import Avatar from '../common/Avatar.jsx';
 import Brand from '../common/Brand.jsx';
 import ChatListItem from './ChatListItem.jsx';
 import { useChats } from '../../context/ChatsContext.jsx';
+import { logOutUser } from '../../services/auth.js';
 import { createChat, getChats } from '../../services/chats.js';
 
 export default function ChatSidebar() {
@@ -15,8 +16,24 @@ export default function ChatSidebar() {
   const [chatName, setChatName] = useState('');
   const [createError, setCreateError] = useState('');
   const [creating, setCreating] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const navigate = useNavigate();
   const { chatId } = useParams();
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLogoutError('');
+    setLoggingOut(true);
+    try {
+      await logOutUser();
+      setChats(null);
+      navigate('/', { replace: true });
+    } catch (requestError) {
+      setLogoutError(requestError.message);
+      setLoggingOut(false);
+    }
+  }
 
   async function handleCreateChat(event) {
     event.preventDefault();
@@ -118,7 +135,8 @@ export default function ChatSidebar() {
       </div>
       <div className="sidebar-footer">
         <Avatar color="me"><UserRound size={20} /></Avatar>
-        <div className="profile-copy"><strong>Your account</strong></div>
+        <div className="profile-copy"><strong>Your account</strong>{logoutError && <span className="logout-error" role="alert">{logoutError}</span>}</div>
+        <button className="logout-button" type="button" onClick={handleLogout} disabled={loggingOut}>{loggingOut ? 'Logging out...' : 'Log out'}</button>
       </div>
     </aside>
   );
