@@ -1,6 +1,5 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import ChatSidebar from '../components/chats/ChatSidebar.jsx';
 
 export default function ChatsPage() {
@@ -11,7 +10,6 @@ export default function ChatsPage() {
         <span className="welcome-icon"><MessageCircle size={28} /></span>
         <h2>A little closer, every day.</h2>
         <p>Choose a conversation to catch up with your people.</p>
-        <Link className="welcome-link" to="/chats/1">Open a conversation</Link>
       </main>
     </div>
   );

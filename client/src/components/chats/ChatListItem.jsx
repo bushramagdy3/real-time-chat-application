@@ -7,8 +7,8 @@ export default function ChatListItem({ name, time, preview, color, avatar, onlin
     <>
       <Avatar color={color} online={online}>{avatar}</Avatar>
       <span className="chat-copy">
-        <span className="chat-name">{name}<span className="chat-time">{time}</span></span>
-        <span className="chat-preview">{preview}</span>
+        <span className="chat-name">{name}{time && <span className="chat-time">{time}</span>}</span>
+        {preview && <span className="chat-preview">{preview}</span>}
       </span>
     </>
   );

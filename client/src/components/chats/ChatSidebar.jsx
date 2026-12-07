@@ -1,29 +1,57 @@
-import React from 'react';
-import { Hash, LogIn, MessageCircle, MessageSquarePlus, UsersRound } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { MessageCircle, MessageSquarePlus, UserRound, UsersRound } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import Avatar from '../common/Avatar.jsx';
 import Brand from '../common/Brand.jsx';
 import ChatListItem from './ChatListItem.jsx';
+import { useChats } from '../../context/ChatsContext.jsx';
+import { getChats } from '../../services/chats.js';
 
-export default function ChatSidebar({ activeChat = false }) {
+export default function ChatSidebar() {
+  const { chats, setChats } = useChats();
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const { chatId } = useParams();
+
+  useEffect(() => {
+    if (chats !== null) return undefined;
+
+    let cancelled = false;
+    getChats()
+      .then((result) => {
+        if (!cancelled) setChats(result);
+      })
+      .catch((requestError) => {
+        if (cancelled) return;
+        if (requestError.status === 401) {
+          navigate('/login', { replace: true });
+        } else {
+          setError(requestError.message);
+        }
+      });
+    return () => { cancelled = true; };
+  }, [chats, setChats, navigate]);
+
   return (
     <aside className="sidebar" aria-label="Conversations">
-      <div className="brand-row">
-        <Brand />
-        <Link className="icon-button sidebar-menu" to="/login" aria-label="Open sign-in page"><LogIn size={19} /></Link>
-      </div>
+      <div className="brand-row"><Brand /></div>
       <div className="sidebar-content">
         <div className="sidebar-heading">
           <div><p className="eyebrow">YOUR SPACE</p><h1>Conversations</h1></div>
           <button className="new-chat" type="button" aria-label="Start a new conversation"><MessageSquarePlus size={20} /></button>
         </div>
-        <div className="list-heading"><span>MESSAGES</span><span className="chat-count">5</span></div>
+        <div className="list-heading"><span>MESSAGES</span>{chats && <span className="chat-count">{chats.length}</span>}</div>
         <nav className="chat-list" aria-label="Recent chats">
-          <ChatListItem name="The weekend crew" time="10:42 AM" preview="Sarah: Sounds like a plan ✨" color="group" avatar={<UsersRound size={21} />} to="/chats/1" active={activeChat} />
-          <ChatListItem name="Sarah Miller" time="9:18 AM" preview="See you there!" color="peach" avatar="SM" online />
-          <ChatListItem name="James Davis" time="Yesterday" preview="Thanks, I appreciate it." color="lavender" avatar="JD" />
-          <ChatListItem name="Design friends" time="Yesterday" preview="Alex: Just shared the photos" color="blue" avatar={<Hash size={21} />} />
-          <ChatListItem name="Alex Lee" time="Monday" preview="That’s so lovely, thank you!" color="yellow" avatar="AL" />
+          {error ? <p role="alert">{error}</p> : chats === null ? <p role="status">Loading conversations...</p> : chats.length === 0 ? <p>No conversations yet.</p> : chats.map((chat) => (
+            <ChatListItem
+              key={chat.ChatId}
+              name={chat.ChatName?.trim() || `Chat ${chat.ChatId}`}
+              color="group"
+              avatar={<UsersRound size={21} />}
+              to={`/chats/${chat.ChatId}`}
+              active={String(chat.ChatId) === chatId}
+            />
+          ))}
         </nav>
         <div className="sidebar-note">
           <div className="note-icon"><MessageCircle size={17} /></div>
@@ -31,9 +59,8 @@ export default function ChatSidebar({ activeChat = false }) {
         </div>
       </div>
       <div className="sidebar-footer">
-        <Avatar color="me" online>BM</Avatar>
-        <div className="profile-copy"><strong>Bushra Magdy</strong><span>Available</span></div>
-        <Link className="icon-button" to="/login" aria-label="Open sign-in page"><LogIn size={19} /></Link>
+        <Avatar color="me"><UserRound size={20} /></Avatar>
+        <div className="profile-copy"><strong>Your account</strong></div>
       </div>
     </aside>
   );

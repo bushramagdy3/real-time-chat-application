@@ -1,38 +1,90 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { UsersRound } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import ChatSidebar from '../components/chats/ChatSidebar.jsx';
 import ChatHeader from '../components/chats/ChatHeader.jsx';
 import MessageBubble from '../components/chats/MessageBubble.jsx';
 import MessageComposer from '../components/chats/MessageComposer.jsx';
+import { getChat, sendMessage } from '../services/chats.js';
 
 export default function ChatPage() {
+  const { chatId } = useParams();
+  return <ChatView key={chatId} chatId={chatId} />;
+}
+
+function ChatView({ chatId }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [refreshError, setRefreshError] = useState('');
+  const active = useRef(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    active.current = true;
+    getChat(chatId)
+      .then((result) => { if (active.current) setData(result); })
+      .catch((requestError) => {
+        if (!active.current) return;
+        if (requestError.status === 401) navigate('/login', { replace: true });
+        else setError(requestError.message);
+      });
+    return () => { active.current = false; };
+  }, [chatId, navigate]);
+
+  async function refreshChat() {
+    try {
+      const result = await getChat(chatId);
+      if (active.current) {
+        setData(result);
+        setRefreshError('');
+      }
+    } catch (requestError) {
+      if (!active.current) return;
+      if (requestError.status === 401) navigate('/login', { replace: true });
+      else setRefreshError('Message sent, but the conversation could not be refreshed.');
+    }
+  }
+
+  async function handleSend(content) {
+    try {
+      await sendMessage(chatId, content);
+    } catch (requestError) {
+      if (active.current && requestError.status === 401) navigate('/login', { replace: true });
+      throw requestError;
+    }
+    if (active.current) await refreshChat();
+  }
+
+  const chat = data?.chat;
+  const name = chat?.ChatName?.trim() || `Chat ${chatId}`;
+
   return (
     <div className="app-shell chat-view">
-      <ChatSidebar activeChat />
+      <ChatSidebar />
       <main className="conversation">
-        <ChatHeader />
-        <div className="conversation-body">
-          <div className="conversation-intro">
-            <span className="intro-icon"><UsersRound size={25} /></span>
-            <h2>The weekend crew</h2>
-            <p>A little space for your favorite people.</p>
-            <div className="member-stack" aria-label="Group members">
-              <span className="mini-avatar avatar-peach">S</span>
-              <span className="mini-avatar avatar-lavender">J</span>
-              <span className="mini-avatar avatar-yellow">A</span>
-              <span className="mini-avatar avatar-me">B</span>
-              <span className="member-label">You and 3 others</span>
+        {error ? <p className="chat-error" role="alert">{error}</p> : !chat ? <p className="chat-error" role="status">Loading conversation...</p> : (
+          <>
+            <ChatHeader name={name} memberCount={chat.members.length} />
+            <div className="conversation-body">
+              <div className="conversation-intro">
+                <span className="intro-icon"><UsersRound size={25} /></span>
+                <h2>{name}</h2>
+                <p>{chat.members.map((member) => member.Username).join(', ')}</p>
+              </div>
+              {refreshError && <p className="chat-error" role="alert">{refreshError} <button type="button" onClick={refreshChat}>Try again</button></p>}
+              <div className="message-list" aria-label="Messages">
+                {chat.messages.length === 0 && <p>No messages yet.</p>}
+                {chat.messages.map((message) => {
+                  const sender = chat.members.find((member) => member.UserId === message.SenderId)?.Username || 'Unknown user';
+                  const date = new Date(message.SentAt);
+                  const time = Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+                  return <MessageBubble key={message.MessageId} sender={sender} initials={sender.slice(0, 2).toUpperCase()} color="peach" time={time} outgoing={message.SenderId === data.userId}>{message.Content}</MessageBubble>;
+                })}
+              </div>
             </div>
-          </div>
-          <div className="date-divider"><span /><p>TODAY</p><span /></div>
-          <div className="message-list" aria-label="Messages">
-            <MessageBubble sender="Sarah Miller" initials="SM" color="peach" time="10:32 AM">Hey everyone! Are we still on for Saturday?</MessageBubble>
-            <MessageBubble sender="James Davis" initials="JD" color="lavender" time="10:35 AM">Absolutely! I found a lovely little spot we could try.</MessageBubble>
-            <MessageBubble outgoing time="10:38 AM">I’m in! It’ll be so nice to catch up 😊</MessageBubble>
-            <MessageBubble sender="Sarah Miller" initials="SM" color="peach" time="10:42 AM">Sounds like a plan ✨</MessageBubble>
-          </div>
-        </div>
-        <MessageComposer />
+            <MessageComposer onSend={handleSend} />
+          </>
+        )}
       </main>
     </div>
   );

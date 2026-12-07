@@ -18,7 +18,7 @@ async function getChat(req, res) {
     try {
         const chat = await getUserChat(chatId, req.session.userId);
         if (!chat) return res.status(404).json({message: 'Chat not found'});
-        return res.status(200).json({chat});
+        return res.status(200).json({chat, userId: req.session.userId});
     } catch (error) {
         return res.status(500).json({message: 'Unable to get chat'});
     }

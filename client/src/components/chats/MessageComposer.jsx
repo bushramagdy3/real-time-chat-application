@@ -1,17 +1,35 @@
-import React from 'react';
-import { Image, Paperclip, Send, Smile } from 'lucide-react';
+import React, { useState } from 'react';
+import { Send } from 'lucide-react';
 
-export default function MessageComposer() {
+export default function MessageComposer({ onSend }) {
+  const [content, setContent] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending || !content.trim()) return;
+
+    setError('');
+    setSending(true);
+    try {
+      await onSend(content);
+      setContent('');
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <div className="composer-wrap">
-      <div className="composer">
-        <button className="icon-button" type="button" aria-label="Attach a file"><Paperclip size={20} /></button>
-        <input type="text" placeholder="Write a message..." aria-label="Write a message" />
-        <button className="icon-button composer-extra" type="button" aria-label="Add an image"><Image size={19} /></button>
-        <button className="icon-button composer-extra" type="button" aria-label="Add an emoji"><Smile size={19} /></button>
-        <button className="send-button" type="button" aria-label="Send message"><Send size={18} /><span>Send</span></button>
-      </div>
-      <div className="composer-hint"><span>Be kind. It’s always a good idea.</span><span>Made for staying close <span aria-hidden="true">✳</span></span></div>
+      {error && <p className="chat-error" role="alert">{error}</p>}
+      <form className="composer" onSubmit={handleSubmit}>
+        <input type="text" placeholder="Write a message..." aria-label="Write a message" value={content} onChange={(event) => setContent(event.target.value)} disabled={sending} />
+        <button className="send-button" type="submit" aria-label="Send message" disabled={sending || !content.trim()}><Send size={18} /><span>{sending ? 'Sending...' : 'Send'}</span></button>
+      </form>
+      <div className="composer-hint"><span>Be kind. It’s always a good idea.</span></div>
     </div>
   );
 }
