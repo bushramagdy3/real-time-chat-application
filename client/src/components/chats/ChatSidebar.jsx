@@ -8,12 +8,13 @@ import { useChats } from '../../context/ChatsContext.jsx';
 import { getChats } from '../../services/chats.js';
 
 export default function ChatSidebar() {
-  const { chats, setChats } = useChats();
+  const { chats, setChats, transport } = useChats();
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const { chatId } = useParams();
 
   useEffect(() => {
+    if (transport !== 'http') return undefined;
     let cancelled = false;
     let loading = false;
 
@@ -45,7 +46,7 @@ export default function ChatSidebar() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [setChats, navigate]);
+  }, [setChats, navigate, transport]);
 
   return (
     <aside className="sidebar" aria-label="Conversations">
@@ -55,8 +56,9 @@ export default function ChatSidebar() {
           <div><p className="eyebrow">YOUR SPACE</p><h1>Conversations</h1></div>
           <button className="new-chat" type="button" aria-label="Start a new conversation"><MessageSquarePlus size={20} /></button>
         </div>
-        <div className="list-heading"><span>MESSAGES</span>{chats && <span className="chat-count">{chats.length}</span>}</div>
+        <div className="list-heading"><span>MESSAGES</span>{transport === 'http' && chats && <span className="chat-count">{chats.length}</span>}</div>
         <nav className="chat-list" aria-label="Recent chats">
+          {transport === 'http' && <>
           {error && <p role="alert">{error}</p>}
           {chats === null ? !error && <p role="status">Loading conversations...</p> : chats.length === 0 ? <p>No conversations yet.</p> : chats.map((chat) => (
             <ChatListItem
@@ -68,6 +70,7 @@ export default function ChatSidebar() {
               active={String(chat.ChatId) === chatId}
             />
           ))}
+          </>}
         </nav>
         <div className="sidebar-note">
           <div className="note-icon"><MessageCircle size={17} /></div>

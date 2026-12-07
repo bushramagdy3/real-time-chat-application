@@ -5,6 +5,7 @@ import ChatSidebar from '../components/chats/ChatSidebar.jsx';
 import ChatHeader from '../components/chats/ChatHeader.jsx';
 import MessageBubble from '../components/chats/MessageBubble.jsx';
 import MessageComposer from '../components/chats/MessageComposer.jsx';
+import { useChats } from '../context/ChatsContext.jsx';
 import { getChat, sendMessage } from '../services/chats.js';
 
 export default function ChatPage() {
@@ -16,11 +17,13 @@ function ChatView({ chatId }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [refreshError, setRefreshError] = useState('');
+  const { transport } = useChats();
   const active = useRef(false);
   const revision = useRef(0);
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (transport !== 'http') return undefined;
     active.current = true;
     let cancelled = false;
     let loading = false;
@@ -52,9 +55,10 @@ function ChatView({ chatId }) {
       active.current = false;
       clearInterval(timer);
     };
-  }, [chatId, navigate]);
+  }, [chatId, navigate, transport]);
 
   async function handleSend(content) {
+    if (transport !== 'http') return;
     revision.current += 1;
     try {
       const result = await sendMessage(chatId, content);
@@ -81,7 +85,7 @@ function ChatView({ chatId }) {
     <div className="app-shell chat-view">
       <ChatSidebar />
       <main className="conversation">
-        {!chat ? (error ? <p className="chat-error" role="alert">{error}</p> : <p className="chat-error" role="status">Loading conversation...</p>) : (
+        {transport === 'http' && (!chat ? (error ? <p className="chat-error" role="alert">{error}</p> : <p className="chat-error" role="status">Loading conversation...</p>) : (
           <>
             <ChatHeader name={name} memberCount={chat.members.length} />
             <div className="conversation-body">
@@ -104,7 +108,7 @@ function ChatView({ chatId }) {
             </div>
             <MessageComposer onSend={handleSend} />
           </>
-        )}
+        ))}
       </main>
     </div>
   );

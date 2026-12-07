@@ -7,7 +7,7 @@ import { loginUser } from '../services/auth.js';
 export default function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { setChats } = useChats();
+  const { setChats, transport } = useChats();
   const navigate = useNavigate();
 
   async function handleSubmit(event) {
@@ -26,8 +26,12 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const result = await loginUser(username, values.get('password'));
-      if (!Array.isArray(result.chats)) throw new Error('Unable to load conversations. Please try again.');
-      setChats(result.chats);
+      if (transport === 'http') {
+        if (!Array.isArray(result.chats)) throw new Error('Unable to load conversations. Please try again.');
+        setChats(result.chats);
+      } else {
+        setChats(null);
+      }
       form.reset();
       navigate('/chats', { replace: true });
     } catch (requestError) {
