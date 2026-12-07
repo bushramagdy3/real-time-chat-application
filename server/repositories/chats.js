@@ -1,6 +1,24 @@
 const sql = require('mssql/msnodesqlv8');
 const getPool = require('../db.js');
 
+async function findUserByUsername(username) {
+    const pool = await getPool();
+    const result = await pool.request()
+        .input('Username', sql.NVarChar(100), username)
+        .query('SELECT UserId FROM Users WHERE Username = @Username');
+    return result.recordset[0];
+}
+
+async function createChat(userId, otherUserId, chatName) {
+    const pool = await getPool();
+    const result = await pool.request()
+        .input('User1Id', sql.Int, userId)
+        .input('User2Id', sql.Int, otherUserId)
+        .input('ChatName', sql.NVarChar(100), chatName)
+        .execute('CreateChat');
+    return result.returnValue === 0 ? result.recordset[0] : null;
+}
+
 async function getUserChats(userId) {
     const pool = await getPool();
     const result = await pool.request()
@@ -33,4 +51,4 @@ async function saveMessage(chatId, senderId, content) {
     return result.returnValue;
 }
 
-module.exports = {getUserChats, getUserChat, saveMessage};
+module.exports = {findUserByUsername, createChat, getUserChats, getUserChat, saveMessage};

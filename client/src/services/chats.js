@@ -44,6 +44,14 @@ export async function getChat(chatId) {
   return data;
 }
 
+export async function createChat(username, chatName) {
+  return chatRequest('/api/chats', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, chatName }),
+  }, 'Unable to create this chat. Please try again.');
+}
+
 export async function sendMessage(chatId, content) {
   return chatRequest(`/api/chats/${encodeURIComponent(chatId)}/messages`, {
     method: 'POST',

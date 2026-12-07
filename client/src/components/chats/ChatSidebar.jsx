@@ -5,13 +5,44 @@ import Avatar from '../common/Avatar.jsx';
 import Brand from '../common/Brand.jsx';
 import ChatListItem from './ChatListItem.jsx';
 import { useChats } from '../../context/ChatsContext.jsx';
-import { getChats } from '../../services/chats.js';
+import { createChat, getChats } from '../../services/chats.js';
 
 export default function ChatSidebar() {
   const { chats, setChats, transport } = useChats();
   const [error, setError] = useState('');
+  const [showNewChat, setShowNewChat] = useState(false);
+  const [username, setUsername] = useState('');
+  const [chatName, setChatName] = useState('');
+  const [createError, setCreateError] = useState('');
+  const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
   const { chatId } = useParams();
+
+  async function handleCreateChat(event) {
+    event.preventDefault();
+    if (transport !== 'http' || creating) return;
+    if (!username.trim()) {
+      setCreateError('Enter a username.');
+      return;
+    }
+
+    setCreateError('');
+    setCreating(true);
+    try {
+      const result = await createChat(username.trim(), chatName.trim());
+      if (!result.chat?.ChatId) throw new Error('Unable to create this chat. Please try again.');
+      setChats((current) => current?.some((chat) => chat.ChatId === result.chat.ChatId) ? current : [...(current || []), result.chat]);
+      setShowNewChat(false);
+      setUsername('');
+      setChatName('');
+      navigate(`/chats/${result.chat.ChatId}`);
+    } catch (requestError) {
+      if (requestError.status === 401) navigate('/login', { replace: true });
+      else setCreateError(requestError.message);
+    } finally {
+      setCreating(false);
+    }
+  }
 
   useEffect(() => {
     if (transport !== 'http') return undefined;
@@ -54,8 +85,16 @@ export default function ChatSidebar() {
       <div className="sidebar-content">
         <div className="sidebar-heading">
           <div><p className="eyebrow">YOUR SPACE</p><h1>Conversations</h1></div>
-          <button className="new-chat" type="button" aria-label="Start a new conversation"><MessageSquarePlus size={20} /></button>
+          <button className="new-chat" type="button" aria-label="Start a new conversation" aria-expanded={showNewChat} disabled={transport !== 'http'} onClick={() => { setShowNewChat(!showNewChat); setCreateError(''); }}><MessageSquarePlus size={20} /></button>
         </div>
+        {showNewChat && transport === 'http' && (
+          <form className="new-chat-form" onSubmit={handleCreateChat}>
+            <label>Username<input value={username} onChange={(event) => setUsername(event.target.value)} maxLength={100} required /></label>
+            <label>Chat name (optional)<input value={chatName} onChange={(event) => setChatName(event.target.value)} maxLength={100} /></label>
+            {createError && <p className="chat-error" role="alert">{createError}</p>}
+            <button className="send-button" type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create chat'}</button>
+          </form>
+        )}
         <div className="list-heading"><span>MESSAGES</span>{transport === 'http' && chats && <span className="chat-count">{chats.length}</span>}</div>
         <nav className="chat-list" aria-label="Recent chats">
           {transport === 'http' && <>
