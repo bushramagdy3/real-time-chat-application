@@ -1,4 +1,3 @@
--- Run this file once to create the database and its tables.
 CREATE DATABASE ChatApp;
 GO
 
@@ -6,111 +5,150 @@ USE ChatApp;
 GO
 
 CREATE TABLE Users (
-    UserId INT IDENTITY(1,1) PRIMARY KEY,
-    Username NVARCHAR(100) NOT NULL UNIQUE,
-    PasswordHash VARBINARY(128) NOT NULL
+	UserId INT IDENTITY(1,1) PRIMARY KEY,
+	Username NVARCHAR(100) NOT NULL UNIQUE,
+	PasswordHash VARBINARY(128) NOT NULL
 );
 GO
 
 CREATE TABLE Chats (
-    ChatId INT IDENTITY(1,1) PRIMARY KEY,
-    User1Id INT NOT NULL REFERENCES Users(UserId),
-    User2Id INT NOT NULL REFERENCES Users(UserId),
-    CHECK (User1Id <> User2Id)
+	ChatId INT IDENTITY(1,1) PRIMARY KEY,
+	ChatName NVARCHAR(100) NULL
+);
+GO
+
+CREATE TABLE ChatMembers (
+	ChatId INT NOT NULL REFERENCES Chats(ChatId),
+	UserId INT NOT NULL REFERENCES Users(UserId),
+	PRIMARY KEY (ChatId, UserId)
 );
 GO
 
 CREATE TABLE Messages (
-    MessageId INT IDENTITY(1,1) PRIMARY KEY,
-    ChatId INT NOT NULL REFERENCES Chats(ChatId),
-    SenderId INT NOT NULL REFERENCES Users(UserId),
-    ReceiverId INT NOT NULL REFERENCES Users(UserId),
-    Content NVARCHAR(MAX) NOT NULL,
-    SentAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+	MessageId INT IDENTITY(1,1) PRIMARY KEY,
+	ChatId INT NOT NULL REFERENCES Chats(ChatId),
+	SenderId INT NOT NULL,
+	Content NVARCHAR(MAX) NOT NULL,
+	SentAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+	FOREIGN KEY (ChatId, SenderId) REFERENCES ChatMembers(ChatId, UserId)
 );
 GO
 
--- Register a user.
 CREATE PROCEDURE RegisterUser
-    @Username NVARCHAR(100),
-    @Password NVARCHAR(128)
+	@Username NVARCHAR(100),
+	@Password NVARCHAR(128)
 AS
 BEGIN
-    INSERT INTO Users (Username, PasswordHash)
-    VALUES (@Username, PWDENCRYPT(@Password));
-END;
+	INSERT INTO Users (Username, PasswordHash)
+		VALUES (@Username, PWDENCRYPT(@Password));
+END
 GO
 
--- Return the user if the username and password match.
 CREATE PROCEDURE ValidateUser
-    @Username NVARCHAR(100),
-    @Password NVARCHAR(128)
+	@Username NVARCHAR(100),
+	@Password NVARCHAR(128)
 AS
 BEGIN
-    SELECT UserId, Username
-    FROM Users
-    WHERE Username = @Username
-      AND PWDCOMPARE(@Password, PasswordHash) = 1;
-END;
+	SELECT UserId, Username FROM Users
+		WHERE Username = @Username AND PWDCOMPARE(@Password, PasswordHash) = 1;
+END
 GO
 
--- Create a chat between two users.
 CREATE PROCEDURE CreateChat
-    @User1Id INT,
-    @User2Id INT
+	@User1Id INT,
+	@User2Id INT,
+	@ChatName NVARCHAR(100) = NULL
 AS
 BEGIN
-    INSERT INTO Chats (User1Id, User2Id)
-    VALUES (@User1Id, @User2Id);
-END;
+	IF @User1Id IS NULL OR @User2Id IS NULL OR @User1Id = @User2Id
+	BEGIN
+		RETURN -1;
+	END
+	IF NOT EXISTS (SELECT * FROM Users WHERE UserId = @User1Id) OR
+	   NOT EXISTS (SELECT * FROM Users WHERE UserId = @User2Id)
+	BEGIN
+		RETURN -1;
+	END
+
+	INSERT INTO Chats (ChatName) VALUES (@ChatName);
+	DECLARE @ChatId INT;
+	SET @ChatId = SCOPE_IDENTITY();
+	INSERT INTO ChatMembers (ChatId, UserId)
+		VALUES (@ChatId, @User1Id), (@ChatId, @User2Id);
+	SELECT ChatId, ChatName FROM Chats WHERE ChatId = @ChatId;
+	RETURN 0;
+END
 GO
 
--- List a user's chats.
+CREATE PROCEDURE AddChatMember
+	@ChatId INT,
+	@UserId INT,
+	@NewUserId INT
+AS
+BEGIN
+	IF NOT EXISTS (SELECT * FROM ChatMembers WHERE ChatId = @ChatId AND UserId = @UserId)
+	BEGIN
+		RETURN -1;
+	END
+	IF NOT EXISTS (SELECT * FROM Users WHERE UserId = @NewUserId)
+	BEGIN
+		RETURN -1;
+	END
+	IF EXISTS (SELECT * FROM ChatMembers WHERE ChatId = @ChatId AND UserId = @NewUserId)
+	BEGIN
+		RETURN -2;
+	END
+	INSERT INTO ChatMembers (ChatId, UserId) VALUES (@ChatId, @NewUserId);
+	RETURN 0;
+END
+GO
+
 CREATE PROCEDURE GetChats
-    @UserId INT
+	@UserId INT
 AS
 BEGIN
-    SELECT ChatId, User1Id, User2Id
-    FROM Chats
-    WHERE User1Id = @UserId OR User2Id = @UserId;
-END;
+	SELECT Chats.ChatId, Chats.ChatName FROM Chats
+		JOIN ChatMembers ON Chats.ChatId = ChatMembers.ChatId
+		WHERE ChatMembers.UserId = @UserId;
+END
 GO
 
--- Get the messages in a chat for one of its users.
-CREATE OR ALTER PROCEDURE GetChat
-    @ChatId INT,
-    @UserId INT
+CREATE PROCEDURE GetChat
+	@ChatId INT,
+	@UserId INT
 AS
 BEGIN
-    SET NOCOUNT ON;
+	SELECT Chats.ChatId, Chats.ChatName FROM Chats
+		JOIN ChatMembers ON Chats.ChatId = ChatMembers.ChatId
+		WHERE Chats.ChatId = @ChatId AND ChatMembers.UserId = @UserId;
 
-    SELECT ChatId, User1Id, User2Id
-    FROM Chats
-    WHERE ChatId = @ChatId AND (User1Id = @UserId OR User2Id = @UserId);
+	SELECT Users.UserId, Users.Username FROM ChatMembers
+		JOIN Users ON ChatMembers.UserId = Users.UserId
+		WHERE ChatMembers.ChatId = @ChatId
+		AND EXISTS (SELECT * FROM ChatMembers AS Requester
+			WHERE Requester.ChatId = @ChatId AND Requester.UserId = @UserId);
 
-    SELECT Messages.MessageId, Messages.SenderId, Messages.ReceiverId,
-           Messages.Content, Messages.SentAt
-    FROM Messages
-    JOIN Chats ON Messages.ChatId = Chats.ChatId
-    WHERE Chats.ChatId = @ChatId
-      AND (Chats.User1Id = @UserId OR Chats.User2Id = @UserId)
-    ORDER BY Messages.SentAt, Messages.MessageId;
-END;
+	SELECT Messages.MessageId, Messages.SenderId, Messages.Content, Messages.SentAt
+		FROM Messages
+		WHERE Messages.ChatId = @ChatId
+		AND EXISTS (SELECT * FROM ChatMembers
+			WHERE ChatMembers.ChatId = @ChatId AND ChatMembers.UserId = @UserId)
+		ORDER BY Messages.SentAt, Messages.MessageId;
+END
 GO
 
--- Send a message to the other user in the chat.
 CREATE PROCEDURE SendMessage
-    @ChatId INT,
-    @SenderId INT,
-    @Content NVARCHAR(MAX)
+	@ChatId INT,
+	@SenderId INT,
+	@Content NVARCHAR(MAX)
 AS
 BEGIN
-    INSERT INTO Messages (ChatId, SenderId, ReceiverId, Content)
-    SELECT ChatId, @SenderId,
-           CASE WHEN User1Id = @SenderId THEN User2Id ELSE User1Id END,
-           @Content
-    FROM Chats
-    WHERE ChatId = @ChatId
-      AND (User1Id = @SenderId OR User2Id = @SenderId);
-END;
+	IF NOT EXISTS (SELECT * FROM ChatMembers WHERE ChatId = @ChatId AND UserId = @SenderId)
+	BEGIN
+		RETURN -1;
+	END
+	INSERT INTO Messages (ChatId, SenderId, Content)
+		VALUES (@ChatId, @SenderId, @Content);
+	RETURN 0;
+END
 GO

@@ -15,12 +15,12 @@ async function getUserChat(chatId, userId) {
         .input('ChatId', sql.Int, chatId)
         .input('UserId', sql.Int, userId)
         .execute('GetChat');
-    if (!result.recordsets || result.recordsets.length < 2) {
+    if (!result.recordsets || result.recordsets.length < 3) {
         throw new Error('The GetChat procedure needs to be updated');
     }
     const chat = result.recordsets[0][0];
     if (!chat) return null;
-    return {...chat, messages: result.recordsets[1]};
+    return {...chat, members: result.recordsets[1], messages: result.recordsets[2]};
 }
 
 module.exports = {getUserChats, getUserChat};
