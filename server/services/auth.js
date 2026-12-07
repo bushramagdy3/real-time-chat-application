@@ -1,4 +1,5 @@
 const {registerNewUser, validateUser} = require('../repositories/auth.js');
+const {getUserChats} = require('../repositories/chats.js');
 
 async function registerUser(req, res){
     const body = req.body;
@@ -34,6 +35,8 @@ async function loginUser(req, res) {
             return res.status(401).json({message: 'Invalid username or password'});
         }
 
+        const chats = await getUserChats(user.UserId);
+
         req.session.regenerate((error) => {
             if (error) {
                 return res.status(500).json({message: 'Unable to log in'});
@@ -43,7 +46,7 @@ async function loginUser(req, res) {
                 if (saveError) {
                     return res.status(500).json({message: 'Unable to log in'});
                 }
-                return res.status(200).json({message: 'Logged in successfully'});
+                return res.status(200).json({message: 'Logged in successfully', chats});
             });
         });
     } catch (error) {
