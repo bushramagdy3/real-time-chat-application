@@ -7,6 +7,7 @@ import MessageBubble from '../components/chats/MessageBubble.jsx';
 import MessageComposer from '../components/chats/MessageComposer.jsx';
 import { useChats } from '../context/ChatsContext.jsx';
 import { getChat, sendMessage } from '../services/chats.js';
+import { addChatMember } from '../services/groups.js';
 
 export default function ChatPage() {
   const { chatId } = useParams();
@@ -17,6 +18,11 @@ function ChatView({ chatId }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [refreshError, setRefreshError] = useState('');
+  const [showAddMember, setShowAddMember] = useState(false);
+  const [memberUsername, setMemberUsername] = useState('');
+  const [memberError, setMemberError] = useState('');
+  const [memberStatus, setMemberStatus] = useState('');
+  const [addingMember, setAddingMember] = useState(false);
   const { transport } = useChats();
   const active = useRef(false);
   const revision = useRef(0);
@@ -78,6 +84,25 @@ function ChatView({ chatId }) {
     }
   }
 
+  async function handleAddMember(event) {
+    event.preventDefault();
+    if (addingMember || !memberUsername.trim()) return;
+    setMemberError('');
+    setMemberStatus('');
+    setAddingMember(true);
+    try {
+      await addChatMember(chatId, memberUsername.trim());
+      setMemberUsername('');
+      setShowAddMember(false);
+      setMemberStatus('Member added.');
+    } catch (requestError) {
+      if (requestError.status === 401) navigate('/login', { replace: true });
+      else setMemberError(requestError.message);
+    } finally {
+      setAddingMember(false);
+    }
+  }
+
   const chat = data?.chat;
   const name = chat?.ChatName?.trim() || `Chat ${chatId}`;
 
@@ -87,13 +112,19 @@ function ChatView({ chatId }) {
       <main className="conversation">
         {transport === 'http' && (!chat ? (error ? <p className="chat-error" role="alert">{error}</p> : <p className="chat-error" role="status">Loading conversation...</p>) : (
           <>
-            <ChatHeader name={name} memberCount={chat.members.length} />
+            <ChatHeader name={name} memberCount={chat.members.length} addingMember={showAddMember} onAddMember={() => { setShowAddMember((current) => !current); setMemberError(''); setMemberStatus(''); }} />
             <div className="conversation-body">
               <div className="conversation-intro">
                 <span className="intro-icon"><UsersRound size={25} /></span>
                 <h2>{name}</h2>
                 <p>{chat.members.map((member) => member.Username).join(', ')}</p>
               </div>
+              {showAddMember && <form className="add-member-form" onSubmit={handleAddMember}>
+                <label>Username<input value={memberUsername} onChange={(event) => setMemberUsername(event.target.value)} maxLength={100} required /></label>
+                <button className="send-button" type="submit" disabled={addingMember}>{addingMember ? 'Adding...' : 'Add member'}</button>
+                {memberError && <p className="chat-error" role="alert">{memberError}</p>}
+              </form>}
+              {memberStatus && <p className="member-status" role="status">{memberStatus}</p>}
               {error && <p className="chat-error" role="alert">{error}</p>}
               {refreshError && <p className="chat-error" role="alert">{refreshError} Trying again...</p>}
               <div className="message-list" aria-label="Messages">

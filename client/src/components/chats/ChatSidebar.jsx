@@ -7,12 +7,15 @@ import ChatListItem from './ChatListItem.jsx';
 import { useChats } from '../../context/ChatsContext.jsx';
 import { logOutUser } from '../../services/auth.js';
 import { createChat, getChats } from '../../services/chats.js';
+import { createGroup } from '../../services/groups.js';
 
 export default function ChatSidebar() {
   const { chats, setChats, transport } = useChats();
   const [error, setError] = useState('');
   const [showNewChat, setShowNewChat] = useState(false);
   const [username, setUsername] = useState('');
+  const [chatType, setChatType] = useState('direct');
+  const [groupMembers, setGroupMembers] = useState(['', '']);
   const [chatName, setChatName] = useState('');
   const [createError, setCreateError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -38,19 +41,23 @@ export default function ChatSidebar() {
   async function handleCreateChat(event) {
     event.preventDefault();
     if (transport !== 'http' || creating) return;
-    if (!username.trim()) {
-      setCreateError('Enter a username.');
+    if ((chatType === 'direct' && !username.trim()) || (chatType === 'group' && groupMembers.some((name) => !name.trim()))) {
+      setCreateError(chatType === 'group' ? 'Enter a username for each member.' : 'Enter a username.');
       return;
     }
 
     setCreateError('');
     setCreating(true);
     try {
-      const result = await createChat(username.trim(), chatName.trim());
+      const result = chatType === 'group'
+        ? await createGroup(groupMembers.map((name) => name.trim()), chatName.trim())
+        : await createChat(username.trim(), chatName.trim());
       if (!result.chat?.ChatId) throw new Error('Unable to create this chat. Please try again.');
       setChats((current) => current?.some((chat) => chat.ChatId === result.chat.ChatId) ? current : [...(current || []), result.chat]);
       setShowNewChat(false);
       setUsername('');
+      setGroupMembers(['', '']);
+      setChatType('direct');
       setChatName('');
       navigate(`/chats/${result.chat.ChatId}`);
     } catch (requestError) {
@@ -106,7 +113,24 @@ export default function ChatSidebar() {
         </div>
         {showNewChat && transport === 'http' && (
           <form className="new-chat-form" onSubmit={handleCreateChat}>
-            <label>Username<input value={username} onChange={(event) => setUsername(event.target.value)} maxLength={100} required /></label>
+            <fieldset className="chat-type-choice">
+              <legend>Conversation type</legend>
+              <label><input type="radio" name="chatType" value="direct" checked={chatType === 'direct'} onChange={() => { setChatType('direct'); setCreateError(''); }} /> Direct</label>
+              <label><input type="radio" name="chatType" value="group" checked={chatType === 'group'} onChange={() => { setChatType('group'); setCreateError(''); }} /> Group</label>
+            </fieldset>
+            {chatType === 'direct' ? (
+              <label>Username<input value={username} onChange={(event) => setUsername(event.target.value)} maxLength={100} required /></label>
+            ) : (
+              <div className="group-members-fields">
+                {groupMembers.map((member, index) => (
+                  <div className="group-member-field" key={index}>
+                    <label>Member {index + 1}<input value={member} onChange={(event) => setGroupMembers((current) => current.map((value, i) => i === index ? event.target.value : value))} maxLength={100} required /></label>
+                    {index >= 2 && <button className="group-remove" type="button" onClick={() => setGroupMembers((current) => current.filter((_, i) => i !== index))} aria-label={`Remove member ${index + 1}`}>Remove</button>}
+                  </div>
+                ))}
+                <button className="group-secondary" type="button" onClick={() => setGroupMembers((current) => [...current, ''])}>Add another member</button>
+              </div>
+            )}
             <label>Chat name (optional)<input value={chatName} onChange={(event) => setChatName(event.target.value)} maxLength={100} /></label>
             {createError && <p className="chat-error" role="alert">{createError}</p>}
             <button className="send-button" type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create chat'}</button>

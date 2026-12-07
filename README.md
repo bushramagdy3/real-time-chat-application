@@ -106,3 +106,7 @@ Append `/api/health` to that URL to check that the phone can reach Express throu
 ### 4. Try a conversation
 
 Open the app on two phones or in two separate browser profiles. Select **HTTP** on the home page to test the polling flow, then sign in as two different users. Use the new chat button to start a conversation by username, open the conversation on both devices, and send a message in each direction.
+
+To create a group in HTTP mode, select the new chat button, choose **Group**, and enter at least two other registered usernames. Use **Add another member** for additional people, optionally enter a chat name, and select **Create chat**. To add someone later, open the conversation, select the add-member icon in the header, and enter their username. Usernames are checked before the chat is created. If a database error occurs while adding members afterward, the chat may be created with only some of its members; open it and add the remaining members.
+
+The group routes use the existing `CreateChat` and `AddChatMember` procedures; no database migration is needed when both procedures are already installed. Restart Express after updating the backend. Group operations currently use HTTP; WebSocket messaging is not yet implemented.
