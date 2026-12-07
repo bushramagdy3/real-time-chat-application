@@ -1,4 +1,6 @@
-const sqlite3 = require("sqlite3").verbose();
+const sqlite3 = require("sqlite3")
+const express = require("express")
+const session = require("express-sessions")
 
 const db = new sqlite3.Database("my_data.db");
 
@@ -9,3 +11,21 @@ function initializeDatabase(){
 
     db.close();
 }
+
+const app = express();
+app.use(express.json());
+
+app.get('/', (req, res) => {
+    res.json({message: "hello world"});
+});
+
+app.get('/health', (req,res) => {
+    res.json({status: "ok"});
+});
+
+app.listen(3000, (error) => {
+    if(error)
+        console.log("Failed to start server");
+    else
+        console.log("Server listening on port 3000");
+});
