@@ -4,17 +4,19 @@ async function registerUser(req, res){
     const body = req.body;
     if(!body)
         return res.status(400).json({message: "Empty body"});
-    const username = body.username;
+    const username = typeof body.username === 'string' ? body.username.trim() : body.username;
     const password = body.password;
     if(!username || typeof username != 'string' || username.length > 100)
         return res.status(400).json({message: "Invalid username"});
     if(!password || typeof password != 'string' || password.length > 128)
         return res.status(400).json({message: "Invalid password"});
     try{
-        const result = await registerNewUser(username, password);
+        await registerNewUser(username, password);
         res.status(200).json({message: "User registered successfully! Please login."});
     }
     catch(error){
+        if (error.number === 2601 || error.number === 2627)
+            return res.status(409).json({message: "Username is already taken"});
         res.status(500).json({message: "Unable to register user, please try again"});
     }
 }
