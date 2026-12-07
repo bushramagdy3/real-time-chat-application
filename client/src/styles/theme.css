@@ -314,3 +314,41 @@ body { min-width: 0; }
 .add-member-form .send-button { width: auto; height: auto; min-height: 44px; }
 .add-member-form .chat-error { flex-basis: 100%; }
 .member-status { margin: 20px auto 0; text-align: center; font-size: 13px; }
+
+/* A background-free conversation preview for wider screens. */
+.home-chat-preview { display: none; }
+
+@media (min-width: 801px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 7%; }
+  .home-chat-preview { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 400px; justify-self: center; }
+  .home-preview-message { display: flex; opacity: 0; animation-duration: 12s; animation-iteration-count: infinite; }
+  .home-preview-message .message-bubble { max-width: 90%; }
+  .home-preview-one { animation-name: preview-one; }
+  .home-preview-two { animation-name: preview-two; }
+  .home-preview-three { animation-name: preview-three; }
+  .home-preview-four { animation-name: preview-four; }
+}
+
+@keyframes preview-one {
+  0% { opacity: 0; transform: translateY(8px); }
+  5%, 84% { opacity: 1; transform: translateY(0); }
+  92%, 100% { opacity: 0; }
+}
+@keyframes preview-two {
+  0%, 19% { opacity: 0; transform: translateY(8px); }
+  24%, 84% { opacity: 1; transform: translateY(0); }
+  92%, 100% { opacity: 0; }
+}
+@keyframes preview-three {
+  0%, 38% { opacity: 0; transform: translateY(8px); }
+  43%, 84% { opacity: 1; transform: translateY(0); }
+  92%, 100% { opacity: 0; }
+}
+@keyframes preview-four {
+  0%, 57% { opacity: 0; transform: translateY(8px); }
+  62%, 84% { opacity: 1; transform: translateY(0); }
+  92%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-preview-message { animation: none; opacity: 1; }
+}

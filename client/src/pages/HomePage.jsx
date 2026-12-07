@@ -25,6 +25,12 @@ export default function HomePage() {
               <Link className="secondary-link" to="/login">I already have an account</Link>
             </div>
           </div>
+          <div className="home-chat-preview" aria-hidden="true">
+            <div className="home-preview-message home-preview-one incoming"><div className="message-bubble">Hey, how's your day going?</div></div>
+            <div className="home-preview-message home-preview-two outgoing"><div className="message-bubble">Pretty good! How about yours?</div></div>
+            <div className="home-preview-message home-preview-three incoming"><div className="message-bubble">Even better now 😊</div></div>
+            <div className="home-preview-message home-preview-four outgoing"><div className="message-bubble">Let's catch up soon 🤍</div></div>
+          </div>
         </section>
         <section className="home-features" aria-label="About Gather">
           <div><MessageCircle size={20} /><span><strong>Good conversations</strong><small>Make room for the everyday.</small></span></div>
