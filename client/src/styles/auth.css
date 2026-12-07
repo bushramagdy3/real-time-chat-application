@@ -1,0 +1,25 @@
+.auth-screen { position: relative; display: flex; min-height: 100dvh; align-items: center; justify-content: center; overflow-y: auto; padding: 24px; background: #f2f6f2; }
+.auth-card { position: relative; width: min(100%, 460px); padding: 43px 44px 38px; background: white; border: 1px solid #e3ebe4; border-radius: 18px; box-shadow: 0 20px 70px rgba(40, 66, 48, .07); }
+.auth-back { display: inline-flex; align-items: center; gap: 5px; color: #829287; font-size: 22px; line-height: 1; }
+.auth-back span { font-size: 13px; }
+.auth-brand { display: flex; width: fit-content; margin-top: 36px; }
+.auth-eyebrow { margin-top: 39px; color: #6c9678; font-size: 11px; font-weight: 700; letter-spacing: .13em; }
+.auth-card h1 { margin-top: 10px; color: #203128; font-size: 29px; font-weight: 800; letter-spacing: -1px; }
+.auth-description { margin-top: 9px; color: #7c8e81; font-size: 14px; line-height: 1.5; }
+.auth-fields { display: grid; gap: 20px; margin-top: 30px; }
+.auth-fields label { display: grid; gap: 8px; color: #465c4d; font-size: 13px; font-weight: 700; }
+.auth-fields input { width: 100%; height: 48px; padding: 0 14px; color: #243c2c; background: #fafcfa; border: 1px solid #e5ebe6; border-radius: 9px; font-size: 14px; font-weight: 400; }
+.auth-fields input::placeholder { color: #a0aea3; }
+.auth-submit { width: 100%; height: 49px; margin-top: 28px; color: white; background: #4e8160; border: 0; border-radius: 9px; font-size: 14px; font-weight: 700; }
+.auth-submit:hover { background: #3f6f50; }
+.auth-switch { margin-top: 24px; color: #84958a; font-size: 13px; text-align: center; }
+.auth-switch a { color: #4e8160; font-weight: 700; }
+.auth-preview { margin-top: 14px; color: #829287; font-size: 12px; text-align: center; }
+.auth-preview a { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .auth-screen { align-items: flex-start; padding: 16px; }
+  .auth-card { margin: auto 0; padding: 30px 24px; }
+  .auth-brand { margin-top: 28px; }
+  .auth-eyebrow { margin-top: 30px; }
+}
