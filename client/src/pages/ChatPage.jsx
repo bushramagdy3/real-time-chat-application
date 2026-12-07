@@ -47,12 +47,19 @@ function ChatView({ chatId }) {
 
   async function handleSend(content) {
     try {
-      await sendMessage(chatId, content);
+      const result = await sendMessage(chatId, content);
+      if (active.current) {
+        if (result.chat && Array.isArray(result.chat.members) && Array.isArray(result.chat.messages)) {
+          setData(result);
+          setRefreshError('');
+        } else {
+          setRefreshError('Message sent, but the conversation could not be refreshed.');
+        }
+      }
     } catch (requestError) {
       if (active.current && requestError.status === 401) navigate('/login', { replace: true });
       throw requestError;
     }
-    if (active.current) await refreshChat();
   }
 
   const chat = data?.chat;

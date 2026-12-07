@@ -39,7 +39,13 @@ async function sendMessage(req, res) {
         const result = await saveMessage(chatId, req.session.userId, content);
         if (result === -1) return res.status(404).json({message: 'Chat not found'});
         if (result !== 0) throw new Error('Unable to send message');
-        return res.status(201).json({message: 'Message sent successfully'});
+        let chat = null;
+        try {
+            chat = await getUserChat(chatId, req.session.userId);
+        } catch (error) {
+            // The message was saved even if the updated chat cannot be loaded.
+        }
+        return res.status(201).json({message: 'Message sent successfully', chat, userId: req.session.userId});
     } catch (error) {
         return res.status(500).json({message: 'Unable to send message'});
     }
