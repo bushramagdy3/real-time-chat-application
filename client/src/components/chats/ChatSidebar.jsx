@@ -40,7 +40,7 @@ export default function ChatSidebar() {
 
   async function handleCreateChat(event) {
     event.preventDefault();
-    if (transport !== 'http' || creating) return;
+    if (creating) return;
     if ((chatType === 'direct' && !username.trim()) || (chatType === 'group' && groupMembers.some((name) => !name.trim()))) {
       setCreateError(chatType === 'group' ? 'Enter a username for each member.' : 'Enter a username.');
       return;
@@ -69,7 +69,6 @@ export default function ChatSidebar() {
   }
 
   useEffect(() => {
-    if (transport !== 'http') return undefined;
     let cancelled = false;
     let loading = false;
 
@@ -96,10 +95,10 @@ export default function ChatSidebar() {
     }
 
     loadChats();
-    const timer = setInterval(loadChats, 500);
+    const timer = transport === 'http' ? setInterval(loadChats, 500) : null;
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
     };
   }, [setChats, navigate, transport]);
 
@@ -109,9 +108,9 @@ export default function ChatSidebar() {
       <div className="sidebar-content">
         <div className="sidebar-heading">
           <div><p className="eyebrow">YOUR SPACE</p><h1>Conversations</h1></div>
-          <button className="new-chat" type="button" aria-label="Start a new conversation" aria-expanded={showNewChat} disabled={transport !== 'http'} onClick={() => { setShowNewChat(!showNewChat); setCreateError(''); }}><MessageSquarePlus size={20} /></button>
+          <button className="new-chat" type="button" aria-label="Start a new conversation" aria-expanded={showNewChat} onClick={() => { setShowNewChat(!showNewChat); setCreateError(''); }}><MessageSquarePlus size={20} /></button>
         </div>
-        {showNewChat && transport === 'http' && (
+        {showNewChat && (
           <form className="new-chat-form" onSubmit={handleCreateChat}>
             <fieldset className="chat-type-choice">
               <legend>Conversation type</legend>
@@ -136,9 +135,8 @@ export default function ChatSidebar() {
             <button className="send-button" type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create chat'}</button>
           </form>
         )}
-        <div className="list-heading"><span>MESSAGES</span>{transport === 'http' && chats && <span className="chat-count">{chats.length}</span>}</div>
+        <div className="list-heading"><span>MESSAGES</span>{chats && <span className="chat-count">{chats.length}</span>}</div>
         <nav className="chat-list" aria-label="Recent chats">
-          {transport === 'http' && <>
           {error && <p role="alert">{error}</p>}
           {chats === null ? !error && <p role="status">Loading conversations...</p> : chats.length === 0 ? <p>No conversations yet.</p> : chats.map((chat) => (
             <ChatListItem
@@ -150,7 +148,6 @@ export default function ChatSidebar() {
               active={String(chat.ChatId) === chatId}
             />
           ))}
-          </>}
         </nav>
       </div>
       <div className="sidebar-footer">
