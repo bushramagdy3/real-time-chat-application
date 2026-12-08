@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ChatSidebar from '../components/chats/ChatSidebar.jsx';
@@ -26,7 +26,16 @@ function ChatView({ chatId }) {
   const { transport } = useChats();
   const active = useRef(false);
   const revision = useRef(0);
+  const messagesEnd = useRef(null);
   const navigate = useNavigate();
+
+  const chat = data?.chat;
+  const messageCount = chat?.messages.length;
+  const lastMessageId = chat?.messages[messageCount - 1]?.MessageId;
+
+  useLayoutEffect(() => {
+    messagesEnd.current?.scrollIntoView({ block: 'end' });
+  }, [transport, messageCount, lastMessageId]);
 
   useEffect(() => {
     if (transport !== 'http') return undefined;
@@ -103,7 +112,6 @@ function ChatView({ chatId }) {
     }
   }
 
-  const chat = data?.chat;
   const name = chat?.ChatName?.trim() || `Chat ${chatId}`;
 
   return (
@@ -136,6 +144,7 @@ function ChatView({ chatId }) {
                   return <MessageBubble key={message.MessageId} sender={sender} initials={sender.slice(0, 2).toUpperCase()} color="peach" time={time} outgoing={message.SenderId === data.userId}>{message.Content}</MessageBubble>;
                 })}
               </div>
+              <div className="message-scroll-anchor" ref={messagesEnd} aria-hidden="true" />
             </div>
             <MessageComposer onSend={handleSend} />
           </>

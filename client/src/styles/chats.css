@@ -70,6 +70,7 @@ h1 { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: -.8px; 
 .date-divider span { flex: 1; height: 1px; background: #e9eeea; }
 .date-divider p { color: #a5b1a7; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
 .message-list { display: flex; flex-direction: column; gap: 21px; }
+.message-scroll-anchor { height: 24px; }
 .message-row { display: flex; align-items: flex-end; gap: 10px; }
 .message-avatar { width: 32px; height: 32px; border-radius: 11px; font-size: 10px; }
 .message-content { max-width: min(70%, 500px); }
@@ -83,8 +84,8 @@ h1 { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: -.8px; 
 .message-meta svg { color: #77a787; }
 .composer-wrap { flex: 0 0 auto; padding: 0 5% 20px; }
 .composer { display: flex; align-items: center; gap: 4px; min-height: 57px; padding: 6px 7px 6px 10px; background: #fff; border: 1px solid #e6ece7; border-radius: 12px; box-shadow: 0 3px 14px rgba(51, 75, 55, .035); }
-.composer input { flex: 1; min-width: 0; padding: 0 7px; color: #334c3b; background: none; border: 0; outline: 0; font-size: 14px; }
-.composer input::placeholder { color: #a0aea3; }
+.composer textarea { flex: 1; min-width: 0; max-height: 180px; padding: 8px 7px; color: #334c3b; background: none; border: 0; outline: 0; resize: vertical; font: inherit; font-size: 14px; }
+.composer textarea::placeholder { color: #a0aea3; }
 .send-button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; margin-left: 4px; padding: 0 16px; color: white; background: #4e8160; border: 0; border-radius: 9px; font-size: 12px; font-weight: 700; }
 .send-button:hover { background: #3f6f50; }
 .send-button:disabled { opacity: .6; cursor: default; }

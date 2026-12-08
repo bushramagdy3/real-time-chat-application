@@ -102,10 +102,10 @@ h1, h2, .brand, .avatar, .header-title { font-family: 'DM Sans', sans-serif; }
 .message-byline span, .message-meta { color: rgba(255, 250, 243, .65); }
 .message-bubble { padding: 13px 17px; color: var(--cream); background: rgba(53, 38, 31, .55); border: 0; border-radius: 21px 21px 21px 7px; box-shadow: none; font-size: 15px; font-style: italic; line-height: 1.45; }
 .outgoing .message-bubble { color: var(--cream); background: rgba(255, 250, 243, .21); border-radius: 21px 21px 7px 21px; }
-.composer { min-height: 60px; padding: 6px 7px 6px 16px; background: rgba(255, 250, 243, .18); border: 1px solid rgba(255, 250, 243, .08); border-radius: 999px; box-shadow: none; }
+.composer { min-height: 60px; padding: 6px 7px 6px 16px; background: rgba(255, 250, 243, .18); border: 1px solid rgba(255, 250, 243, .08); border-radius: 24px; box-shadow: none; }
 .composer:focus-within { outline: 2px solid rgba(255, 250, 243, .7); outline-offset: 2px; }
-.composer input { color: var(--cream); font-size: 16px; font-style: italic; }
-.composer input::placeholder { color: rgba(255, 250, 243, .65); }
+.composer textarea { color: var(--cream); font-size: 16px; font-style: italic; }
+.composer textarea::placeholder { color: rgba(255, 250, 243, .65); }
 .send-button { min-width: 76px; height: 44px; padding: 0 17px; color: #382d27; background: var(--cream); border-radius: 999px; font-size: 14px; font-weight: 500; }
 .send-button:hover { background: #eee0d0; }
 .composer-hint { color: rgba(255, 250, 243, .65); }
