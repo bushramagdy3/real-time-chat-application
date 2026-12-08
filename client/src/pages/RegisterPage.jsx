@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthLayout from '../components/auth/AuthLayout.jsx';
-import { registerUser } from '../services/auth.js';
+import { registerUser } from '../services/HTTP/auth.js';
 
 export default function RegisterPage() {
   const [error, setError] = useState('');

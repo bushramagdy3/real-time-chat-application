@@ -1,8 +1,8 @@
 const express = require("express")
 const session = require("express-session")
 const dotenv = require("dotenv")
-const authRouter = require('./routes/auth.js')
-const chatsRouter = require('./routes/chats.js')
+const authRouter = require('./HTTP/routes/auth.js')
+const chatsRouter = require('./HTTP/routes/chats.js')
 
 dotenv.config({path: ".env"});
 

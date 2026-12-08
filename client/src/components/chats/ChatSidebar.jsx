@@ -5,9 +5,9 @@ import Avatar from '../common/Avatar.jsx';
 import Brand from '../common/Brand.jsx';
 import ChatListItem from './ChatListItem.jsx';
 import { useChats } from '../../context/ChatsContext.jsx';
-import { logOutUser } from '../../services/auth.js';
-import { createChat, getChats } from '../../services/chats.js';
-import { createGroup } from '../../services/groups.js';
+import { logOutUser } from '../../services/HTTP/auth.js';
+import { createChat, getChats } from '../../services/HTTP/chats.js';
+import { createGroup } from '../../services/HTTP/groups.js';
 
 export default function ChatSidebar() {
   const { chats, setChats, transport } = useChats();

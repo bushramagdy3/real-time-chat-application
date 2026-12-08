@@ -6,8 +6,8 @@ import ChatHeader from '../components/chats/ChatHeader.jsx';
 import MessageBubble from '../components/chats/MessageBubble.jsx';
 import MessageComposer from '../components/chats/MessageComposer.jsx';
 import { useChats } from '../context/ChatsContext.jsx';
-import { getChat, sendMessage } from '../services/chats.js';
-import { addChatMember } from '../services/groups.js';
+import { getChat, sendMessage } from '../services/HTTP/chats.js';
+import { addChatMember } from '../services/HTTP/groups.js';
 
 export default function ChatPage() {
   const { chatId } = useParams();

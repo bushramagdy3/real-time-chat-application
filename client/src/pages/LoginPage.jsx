@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/auth/AuthLayout.jsx';
 import { useChats } from '../context/ChatsContext.jsx';
-import { loginUser } from '../services/auth.js';
+import { loginUser } from '../services/HTTP/auth.js';
 
 export default function LoginPage() {
   const [error, setError] = useState('');

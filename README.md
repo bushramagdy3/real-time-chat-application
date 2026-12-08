@@ -42,14 +42,15 @@ Two people can choose different modes for the same conversation. If you choose W
 | `client/src/pages/` | Home page and protocol selector, registration, login, conversation list, and chat screens |
 | `client/src/components/` | Reusable interface elements, including chat headers, message bubbles, and the message composer |
 | `client/src/context/` | Shared React state for the selected protocol and chat list |
-| `client/src/services/` | Browser-side HTTP requests for authentication and chat actions |
+| `client/src/services/HTTP/` | Browser-side HTTP requests for authentication and chat actions |
 | `client/src/styles/` | Styles for the React screens and components |
 | `client/vite.config.js` | Vite configuration and proxy that forwards `/api` requests to Express |
 | `server/index.js` | Express entry point, session setup, and HTTP route mounting |
-| `server/routes/` | HTTP endpoints for authentication and chats |
-| `server/services/` | Input validation, application logic, and HTTP responses |
-| `server/repositories/` | Queries and stored procedure calls to SQL Server |
-| `server/middleware/` | Session checks for protected routes |
+| `server/HTTP/routes/` | HTTP endpoints for authentication and chats |
+| `server/HTTP/services/` | Input validation, application logic, and HTTP responses |
+| `server/HTTP/repositories/` | Queries and stored procedure calls to SQL Server |
+| `server/HTTP/middleware/` | Session checks for protected routes |
+| `server/websocket/` | Reserved for the future WebSocket implementation |
 | `server/db.js` and `server/database.sql` | SQL Server connection settings, schema, and stored procedures |
 
 See [AGENTS.md](AGENTS.md) for the boundaries on AI-assisted changes and where to add the WebSocket code.

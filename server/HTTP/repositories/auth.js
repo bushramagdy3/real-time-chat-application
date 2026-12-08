@@ -1,5 +1,5 @@
 const sql = require('mssql/msnodesqlv8');
-const getPool = require('../db.js');
+const getPool = require('../../db.js');
 
 async function registerNewUser(username, password) {
     const pool = await getPool();

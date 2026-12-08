@@ -1,5 +1,5 @@
 const sql = require('mssql/msnodesqlv8');
-const getPool = require('../db.js');
+const getPool = require('../../db.js');
 
 async function addChatMember(chatId, userId, newUserId) {
     const pool = await getPool();
