@@ -22,6 +22,10 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "msnodesqlv8": "^6.3.0",
-    "mssql": "^12.8.4"
+    "mssql": "^12.8.4",
+    "ws": "^8.23.1"
+  },
+  "allowScripts": {
+    "msnodesqlv8@6.3.0": true
   }
 }
