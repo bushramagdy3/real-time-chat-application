@@ -1,4 +1,5 @@
 const {findUserByUsername, createChat, getUserChats, getUserChat, saveMessage} = require('../repositories/chats.js');
+const { recordMessageSent } = require('../../metrics.js');
 
 async function createUserChat(req, res) {
     const {username, chatName} = req.body || {};
@@ -62,6 +63,7 @@ async function sendMessage(req, res) {
         const result = await saveMessage(chatId, req.session.userId, content);
         if (result === -1) return res.status(404).json({message: 'Chat not found'});
         if (result !== 0) throw new Error('Unable to send message');
+        recordMessageSent(); // Count every successfully persisted HTTP message for metrics
         let chat = null;
         try {
             chat = await getUserChat(chatId, req.session.userId);
