@@ -19,6 +19,9 @@ const createWebSocketServer = require("./websocket/server.js");
 const authRouter = require("./HTTP/routes/auth.js");
 const chatsRouter = require("./HTTP/routes/chats.js");
 
+// Real-time metrics (active connections, message rates, etc.)
+const { metricsHandler } = require("./metrics.js");
+
 // Load environment variables from the .env file.
 dotenv.config({ path: ".env" });
 
@@ -64,6 +67,12 @@ const server = http.createServer(app);
 
 // Attach the WebSocket server to the same HTTP server.
 const wss = createWebSocketServer(server,sessionMiddleware);
+
+// Real-time metrics endpoint
+// Phones reach it via the Vite proxy: http://<laptop-ip>:5173/api/metrics
+app.get("/metrics", (req, res) => {
+    metricsHandler(req, res, wss, null);
+});
 
 // Apply the same login session middleware to incoming WebSocket connections.
 wss.on("headers", (headers, request) => {
