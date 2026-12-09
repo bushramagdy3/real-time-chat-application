@@ -159,7 +159,7 @@ npm run dev -- --host  # prints Local + Network URLs
 ```
 Open the **Network** URL on each phone.
 
-### 4. Quick demo script (must finish inside 5 minutes)
+### 4. Quick demo script
 1. Start server + Vite.
 2. On two (or more) phones open the Network URL → choose **WebSocket** (or one HTTP / one WS).
 3. Register / sign in as different users.
@@ -173,10 +173,3 @@ Open the **Network** URL on each phone.
 ## Design document
 
 The required 3-page PDF design document is provided as `design-document.pdf` (also printable from this README). It follows the rubric: bullet-point structure, design decisions per layer, description of the two protocols, additional features, and the three performance metrics.
-
----
-
-## Team & contributions
-
-All members must contribute meaningfully (code, docs, testing, or design).  
-Uneven commit history risks grade deductions. Keep the repository clean, well-commented and modular for the oral defense.
