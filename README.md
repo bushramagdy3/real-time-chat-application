@@ -57,7 +57,7 @@ Both protocols reuse the same membership checks and the same SQL stored procedur
 
 ---
 
-## Additional functionalities (two required)
+## Additional functionalities
 
 1. **User registration + persistent database storage**  
    - Registration / login with cookie sessions (`express-session`).  
@@ -71,7 +71,7 @@ Both protocols reuse the same membership checks and the same SQL stored procedur
 
 ---
 
-## Real-time server metrics (required checklist item)
+## Real-time server metrics
 
 Endpoint: `GET /metrics` (also available through the Vite proxy as `/api/metrics`).
 
@@ -90,7 +90,7 @@ Use it during the demo for monitoring and debugging. The counters are process-lo
 
 ---
 
-## Performance evaluation (three metrics)
+## Performance evaluation
 
 Methodology used for the numbers below (replace with your measured values before the demo):
 
@@ -108,7 +108,6 @@ Methodology used for the numbers below (replace with your measured values before
    - No message loss or duplication observed; room cleanup on disconnect works.  
    - Transmission rate visible via `/metrics`.
 
-(Optional extra comparison: near vs. far from the Wi-Fi AP – expected higher latency and occasional packet loss farther away.)
 
 ---
 
