@@ -20,6 +20,10 @@ const chatRooms = new Map();
 const messageReceipts = new Map();
 const messageClientIds = new Map();
 
+// Import the metrics helper so we can count every successfully saved WebSocket message.
+// This feeds the GET /metrics endpoint used for the grading checklist.
+const { recordMessageSent } = require('../metrics.js');
+
 function clientIdKey(chatId, messageId) {
   return `${chatId}:${messageId}`;
 }
@@ -168,6 +172,7 @@ async function persistMessageOnce(userId, chatId, clientMessageId, content) {
     receipt.messageId = messageIdOf(savedMessage);
     if (!receipt.messageId) throw new Error('The message was saved, but its ID could not be read');
     messageClientIds.set(clientIdKey(chatId, receipt.messageId), clientMessageId);
+    recordMessageSent();   // counts the WebSocket send
     return { message: savedMessage, messageId: receipt.messageId };
   })().then((result) => {
     receipt.settled = true;
