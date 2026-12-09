@@ -2,9 +2,6 @@
  * Minimal real-time metrics for the CSEN 503 checklist item:
  * "Server provides real-time metrics and statistics (e.g., number of active
  * connections, transmission rates) for monitoring and debugging."
- *
- * Drop this file into server/metrics.js and wire it from index.js
- * (see the short integration notes at the bottom).
  */
 
 const metrics = {
