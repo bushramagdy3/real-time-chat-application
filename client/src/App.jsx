@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ChatsPage from './pages/ChatsPage.jsx';
 import ChatPage from './pages/ChatPage.jsx';
+import MetricsPage from './pages/MetricsPage.jsx';
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/metrics" element={<MetricsPage />} />
       <Route path="/chats" element={<ChatsPage />} />
       <Route path="/chats/:chatId" element={<ChatPage />} />
     </Routes>

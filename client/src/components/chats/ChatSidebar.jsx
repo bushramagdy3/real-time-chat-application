@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MessageSquarePlus, UserRound, UsersRound } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Avatar from '../common/Avatar.jsx';
 import Brand from '../common/Brand.jsx';
 import ChatListItem from './ChatListItem.jsx';
@@ -104,7 +104,7 @@ export default function ChatSidebar() {
 
   return (
     <aside className="sidebar" aria-label="Conversations">
-      <div className="brand-row"><Brand /></div>
+      <div className="brand-row"><Brand /><Link className="sidebar-metrics" to="/metrics" target="_blank" rel="noopener noreferrer">Live metrics</Link></div>
       <div className="sidebar-content">
         <div className="sidebar-heading">
           <div><p className="eyebrow">YOUR SPACE</p><h1>Conversations</h1></div>

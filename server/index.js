@@ -3,6 +3,8 @@ const session = require("express-session")
 const dotenv = require("dotenv")
 const http = require("http")
 const createWebSocketServer = require("./websocket/server.js")
+const getWebSocketMetrics = require("./websocket/metrics.js")
+const monitorWebSocketConnections = require("./websocket/heartbeat.js")
 const { metricsHandler } = require("./metrics.js")
 const authRouter = require('./HTTP/routes/auth.js')
 const chatsRouter = require('./HTTP/routes/chats.js')
@@ -36,9 +38,11 @@ app.get('/health', (req,res) => {
 
 const server = http.createServer(app);
 const wss = createWebSocketServer(server, sessionMiddleware);
+monitorWebSocketConnections(wss);
 
 app.get("/metrics", (req, res) => {
-    metricsHandler(req, res, wss, null);
+    const { connections, rooms } = getWebSocketMetrics(wss);
+    metricsHandler(req, res, { clients: { size: connections } }, { size: rooms });
 });
 
 server.listen(3000, (error) => {
