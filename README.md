@@ -14,7 +14,7 @@ A real-time chat application comparing HTTP polling and WebSocket communication.
 
 ## Demo Video
 
-> Demo video: [Add video link here]
+https://github.com/user-attachments/assets/fd131910-a383-43f4-931e-1608202fea2c
 
 ## How to Run
 
