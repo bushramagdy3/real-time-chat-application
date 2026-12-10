@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "note": "Reconstructed from Table 1 of the team's design-document.pdf (values from the team's real benchmark run); regenerate by running benchmark.js.",
+    "base": "http://localhost:3000",
+    "runFromServerHost": true,
+    "clientHost": "ASUS Vivobook 14 (server and benchmark client on the same laptop)",
+    "samplesPerCase": 30,
+    "pollIntervalMs": 500,
+    "messageBytes": { "min": 22, "max": 26 },
+    "serverMetricsDelta": { "expectedMessages": 120, "observedMessages": 120 }
+  },
+  "cases": {
+    "httpDirect": { "protocol": "http", "chatType": "direct", "recipients": 1,
+      "latencyMs": { "n": 30, "mean": 261.4, "median": 256.5, "min": 66.5, "p95": 500.1, "max": 518.6, "stdev": 150.6 },
+      "recipientHttpRequestsPerMessage": 1.7, "lostDeliveries": 0, "duplicatedDeliveries": 0 },
+    "httpGroup": { "protocol": "http", "chatType": "group", "recipients": 3,
+      "latencyMs": { "n": 30, "mean": 323.6, "median": 326, "min": 72, "p95": 516.2, "max": 527.9, "stdev": 136.6 },
+      "recipientHttpRequestsPerMessage": 5.6, "lostDeliveries": 0, "duplicatedDeliveries": 0 },
+    "wsDirect": { "protocol": "websocket", "chatType": "direct", "recipients": 1,
+      "latencyMs": { "n": 30, "mean": 21.5, "median": 19.6, "min": 12.4, "p95": 43.3, "max": 45, "stdev": 6.9 },
+      "recipientHttpRequestsPerMessage": 0, "lostDeliveries": 0, "duplicatedDeliveries": 0 },
+    "wsGroup": { "protocol": "websocket", "chatType": "group", "recipients": 3,
+      "latencyMs": { "n": 30, "mean": 20.6, "median": 19.1, "min": 12.8, "p95": 35.2, "max": 38.2, "stdev": 6.5 },
+      "recipientHttpRequestsPerMessage": 0, "lostDeliveries": 0, "duplicatedDeliveries": 0 }
+  }
+}
