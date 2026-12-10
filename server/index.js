@@ -34,12 +34,12 @@ app.get('/health', (req,res) => {
     res.json({status: "ok"});
 });
 
+const server = http.createServer(app);
+const wss = createWebSocketServer(server, sessionMiddleware);
+
 app.get("/metrics", (req, res) => {
     metricsHandler(req, res, wss, null);
 });
-
-const server = http.createServer(app);
-const wss = createWebSocketServer(server, sessionMiddleware);
 
 server.listen(3000, (error) => {
     if(error)
