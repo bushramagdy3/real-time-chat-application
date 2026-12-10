@@ -34,6 +34,7 @@ const POLL_MS = 500; // same interval as the web UI
 const WS_URL = BASE.replace(/^http/, 'ws') + '/ws';
 const tag = Math.random().toString(36).slice(2, 7);
 const PASSWORD = 'bench-pass-123';
+const sentSizes = []; // byte length of every message body sent
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => performance.now();
 
@@ -133,6 +134,7 @@ async function runCase(name, protocol, chat, sender, recipients) {
   const starts = new Map();
   for (let i = 0; i < SAMPLES; i += 1) {
     const content = `bench-${tag}-${name}-${i}`;
+    sentSizes.push(Buffer.byteLength(content));
     // Random gap so the send lands at a random phase of the 500 ms poll cycle.
     await sleep(300 + Math.random() * 500);
     const t0 = now();
@@ -217,6 +219,7 @@ async function serverMetrics() {
       clientHost: `${os.platform()} ${os.release()}, Node ${process.version}`,
       samplesPerCase: SAMPLES,
       pollIntervalMs: POLL_MS,
+      messageBytes: { min: Math.min(...sentSizes), max: Math.max(...sentSizes) },
       serverMetricsDelta: metricsBefore && metricsAfter ? {
         expectedMessages: sentByBench,
         observedMessages: metricsAfter.messagesSentTotal - metricsBefore.messagesSentTotal,
